@@ -14,7 +14,7 @@ St.markdown("<style>@import url('https://googleapis.com');html,body,[class*='css
 Def load_models():
     Dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     If not os.path.exists("unet_drive.pth"):
-        Gdown.download(id="12SC-NKlSrCSrhj6G3Gne-apQJpfQy-1i
+        gdown.download(id="12SC-NK1SrCSrhj6G3Gne-apQJpfQy-1i", output="unet_drive.pth", quiet=False)
 ", output="unet_drive.pth", quiet=False)
     M1 = timm.create_model('efficientnet_b0', pretrained=False, num_classes=1).to(dev)
     M1.load_state_dict(torch.load('best_gi_bleed_CLEAN.pth', map_location=dev)); m1.eval()
