@@ -7,3 +7,6 @@ opencv-python-headless
 numpy
 pillow
 gdown
+fpdf2
+plotly
+streamlit-image-comparison
