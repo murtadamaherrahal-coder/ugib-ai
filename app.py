@@ -140,7 +140,7 @@ if run_btn:
 
     st.info(f"التقدير السريري قبل التنظير: احتمال منشأ دوالي = {c_var*100:.0f}%." + (" (ابدأ Octreotide ومضاد حيوي وقائي فوراً)." if c_var>=0.5 else "")) 
 blended, cause_en = None, "No endoscopy image provided."
-    if up_file is not None:
+if up_file is not None:
         pil_im = Image.open(up_file).convert("RGB")
         endo_img = np.array(pil_im)
         w, h = pil_im.size
