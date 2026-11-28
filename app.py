@@ -112,7 +112,7 @@ If run_btn:
         Inp_clean = tf_256(pil_im.crop((int(w*0.12), int(h*0.08), int(w*0.92), int(h*0.90)))).unsqueeze(0).to(dev)
         Inp_full = tf_256(pil_im).unsqueeze(0).to(dev)
         With torch.no_grad():
-            P_bleed = (1.0 – torch.sigmoid(m_bleed(inp_clean)).item()) * 100
+           p_bleed = (1.0 - torch.sigmoid(m_bleed(inp_clean)).item()) * 100
             Raw_256 = cv2.resize(endo_img, (256, 256))
             T_seg = torch.tensor(raw_256.transpose(2,0,1), dtype=torch.float32).unsqueeze(0).to(dev)/255.0
             Mask = (torch.sigmoid(m_seg(t_seg)).squeeze().cpu().numpy() > 0.5).astype(np.uint8)
