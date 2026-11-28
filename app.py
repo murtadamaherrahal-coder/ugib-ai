@@ -168,5 +168,5 @@ if up_file is not None:
             cause_en = f"Confirmed UGIB ({p_bleed:.1f}%), Area: {area:.1f}%, Etiology: {'Variceal' if final_var>=50 else 'Non-Variceal'} ({final_var:.1f}%)."
             st.error(f"تأكيد نزف علوي ({p_bleed:.1f}%) | التشخيص المدمج: {cause_ar} (احتمال الدوالي: {final_var:.1f}%).")
 
-    pdf_bytes = create_pdf(pt_id, age, sex, gbs, rockall, si, triage_en, cause_en, blended)
-    st.download_button("📄 تحميل التقرير الطبي الرسمي (PDF)", data=pdf_bytes, file_name=f"UGIB_Report_{pt_id}.pdf", mime="application/pdf", use_container_width=True)
+pdf_bytes = create_pdf(pt_id, age, sex, gbs, rockall, si, triage_en, cause_en, blended)
+st.download_button("📄 تحميل التقرير الطبي الرسمي (PDF)", data=pdf_bytes, file_name=f"UGIB_Report_{pt_id}.pdf", mime="application/pdf", use_container_width=True)
