@@ -89,7 +89,7 @@ If run_btn:
     Si = hr / max(1, sbp)
     Gbs = (2 if 18.2<=bun<22.4 else 3 if 22.4<=bun<28 else 4 if 28<=bun<70 else 6 if bun>=70 else 0) + (1 if (sex=="ذكر" and 12<=hb<13) or (sex=="أنثى" and 10<=hb<12) else 3 if (sex=="ذكر" and 10<=hb<12) else 6 if hb<10 else 0) + (1 if 100<=sbp<110 else 2 if 90<=sbp<100 else 3 if sbp<90 else 0) + (1 if hr>=100 else 0) + (1 if melena else 0) + (2 if syncope else 0) + (2 if liver else 0)
     Rockall = (1 if 60<=age<80 else 2 if age>=80 else 0) + (2 if sbp<100 else 1 if hr>=100 else 0) + (3 if liver else 2 if comorb else 0)
-    C_var = float(np.clip((0.45 if liver else 0) + (0.25 if plt_cnt<150 else 0) + (0.20 if inr>1.3 else 0) – (0.20 if nsaids else 0), 0.05, 0.95))
+    c_var = float(np.clip((0.45 if liver else 0) + (0.25 if plt_cnt<150 else 0) + (0.20 if inr>1.3 else 0), 0.05, 0.95))
     G1, g2, g3 = st.columns(3)
     G1.plotly_chart(make_gauge(gbs, 23, "مقياس GBS للخطورة", "#ef4444" if gbs>=6 else "#f59e0b" if gbs>=2 else "#10b981"), use_container_width=True)
     G2.plotly_chart(make_gauge(rockall, 7, "مقياس Rockall السريري", "#ef4444" if rockall>=4 else "#3b82f6"), use_container_width=True)
