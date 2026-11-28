@@ -76,7 +76,7 @@ if run_btn:
     g2.plotly_chart(make_gauge(rockall, 7, "Clinical Rockall Score", "#ef4444" if rockall>=4 else "#3b82f6"), use_container_width=True)
     g3.plotly_chart(make_gauge(round(si, 2), 2.0, "Shock Index (HR/SBP)", "#ef4444" if si>=0.9 else "#10b981"), use_container_width=True)
     if gbs <= 1 and sbp >= 110 and hr < 100:
-        triage_en = "Low Risk (GBS <= 1): Outpatient management per ESGE guidelines."st.success(triage_en)
+     triage_en = "Low Risk: Outpatient management per ESGE."
     elif sbp < 90 or si >= 1.0:
         triage_en = "Critical / Hemodynamic Shock: Immediate resuscitation and urgent endoscopy within 12 hours."
         st.error(triage_en)
