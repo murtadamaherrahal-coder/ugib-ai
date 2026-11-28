@@ -15,7 +15,6 @@ Def load_models():
     Dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     If not os.path.exists("unet_drive.pth"):
         gdown.download(id="12SC-NK1SrCSrhj6G3Gne-apQJpfQy-1i", output="unet_drive.pth", quiet=False)
-", output="unet_drive.pth", quiet=False)
     M1 = timm.create_model('efficientnet_b0', pretrained=False, num_classes=1).to(dev)
     M1.load_state_dict(torch.load('best_gi_bleed_CLEAN.pth', map_location=dev)); m1.eval()
     M2 = smp.UnetPlusPlus(encoder_name="resnet34", encoder_weights=None, in_channels=3, classes=1).to(dev)
