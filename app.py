@@ -1,4 +1,4 @@
-Import os, datetime, gdown, streamlit as st
+import os, datetime, gdown, streamlit as st
 Import torch, timm, cv2, numpy as np
 Import segmentation_models_pytorch as smp
 Import plotly.graph_objects as go
