@@ -11,7 +11,7 @@ St.set_page_config(page_title="UGIB AI Pro", page_icon="🩺", layout="wide")
 St.markdown("<style>@import url('https://googleapis.com');html,body,[class*='css']{font-family:'Cairo',sans-serif;direction:rtl;text-align:right;}.stApp{background:linear-gradient(135deg,#090d16 0%,#111927 100%);color:#f8fafc;}.glass-card{background:rgba(255,255,255,0.04);border-radius:16px;padding:20px;border:1px solid rgba(0,245,212,0.25);margin-bottom:16px;}.hero-title{background:linear-gradient(90deg,#00f5d4,#00bbf9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2.1rem;font-weight:700;}</style>", unsafe_allow_html=True)
 
 @st.cache_resource
-Def load_models():
+def load_models():
     Dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     If not os.path.exists("unet_drive.pth"):
         gdown.download(id="12SC-NK1SrCSrhj6G3Gne-apQJpfQy-1i", output="unet_drive.pth", quiet=False)
@@ -23,12 +23,12 @@ Def load_models():
     M3.load_state_dict(torch.load('best_gi_cause_model.pth', map_location=dev)); m3.eval()
     Return dev, m1, m2, m3
 
-Def make_gauge(val, max_v, title, col):
+def make_gauge(val, max_v, title, col):
     Fig = go.Figure(go.Indicator(mode="gauge+number", value=val, title={'text': title, 'font': {'size': 15, 'color': '#e2e8f0'}}, number={'font': {'color': '#00f5d4', 'size': 26}}, gauge={'axis': {'range': [0, max_v]}, 'bar': {'color': col}, 'bgcolor': 'rgba(255,255,255,0.05)'}))
     Fig.update_layout(paper_bgcolor='rgba(0,0,0,0)', font={'color': 'white'}, height=200, margin=dict(l=20,r=20,t=40,b=10))
     Return fig
 
-Def create_pdf(pt_id, age, sex, gbs, rockall, si, triage_en, cause_en, img_arr=None):
+def create_pdf(pt_id, age, sex, gbs, rockall, si, triage_en, cause_en, img_arr=None):
     Pdf = FPDF(); pdf.add_page(); pdf.set_font("Helvetica", "B", 16)
     Pdf.cell(0, 10, "UGIB Clinical Decision Support Report", ln=True, align="C")
     Pdf.set_font("Helvetica", "", 11)
@@ -39,7 +39,7 @@ Def create_pdf(pt_id, age, sex, gbs, rockall, si, triage_en, cause_en, img_arr=N
         Image.fromarray(img_arr).save("temp_res.jpg"); pdf.ln(4); pdf.image("temp_res.jpg", x=55, w=100)
     Return bytes(pdf.output())
 
-Dev, m_bleed, m_seg, m_cause = load_models()
+dev, m_bleed, m_seg, m_cause = load_models()
 Norm = transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 Tf_256 = transforms.Compose([transforms.Resize((256, 256)), transforms.ToTensor(), norm])
 
@@ -85,7 +85,7 @@ With tab2:
     Up_file = st.file_uploader("📸 ارفع صورة التنظير الهضمي العلوي", type=["jpg", "jpeg", "png"])
     Run_btn = st.button("🚀 تشغيل التحليل السريري والبصري الشامل", type="primary", use_container_width=True)
 
-If run_btn:
+if run_btn:
     Si = hr / max(1, sbp)
     Gbs = (2 if 18.2<=bun<22.4 else 3 if 22.4<=bun<28 else 4 if 28<=bun<70 else 6 if bun>=70 else 0) + (1 if (sex=="ذكر" and 12<=hb<13) or (sex=="أنثى" and 10<=hb<12) else 3 if (sex=="ذكر" and 10<=hb<12) else 6 if hb<10 else 0) + (1 if 100<=sbp<110 else 2 if 90<=sbp<100 else 3 if sbp<90 else 0) + (1 if hr>=100 else 0) + (1 if melena else 0) + (2 if syncope else 0) + (2 if liver else 0)
     Rockall = (1 if 60<=age<80 else 2 if age>=80 else 0) + (2 if sbp<100 else 1 if hr>=100 else 0) + (3 if liver else 2 if comorb else 0)
