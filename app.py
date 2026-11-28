@@ -80,7 +80,7 @@ elif preset == "حالة 2: قرحة هضمية (مستقرة)":
     d_vals = {"hb": 10.8, "bun": 26.0, "sbp": 118, "hr": 92, "mel": True, "syn": False, "liv": False, "nsaid": True, "plt": 240, "inr": 1.0}
 elif preset == "حالة 3: خطورة منخفضة":
     d_vals = {"hb": 13.8, "bun": 14.0, "sbp": 125, "hr": 78, "mel": False, "syn": False, "liv": False, "nsaid": False, "plt": 260, "inr": 1.0}
-   st.markdown('<p class="hero-title">🩺 منظومة الذكاء الاصطناعي للنزف الهضمي العلوي (UGIB CDSS)</p>', unsafe_allow_html=True)
+st.markdown('<p class="hero-title">🩺 منظومة الذكاء الاصطناعي للنزف الهضمي العلوي (UGIB CDSS)</p>', unsafe_allow_html=True)
 st.caption("نظام دعم القرار السريري المتكامل وفق توصيات ESGE / ACG مع الرؤية الحاسوبية متعددة المراحل")
 
 tab1, tab2 = st.tabs(["📋 الفرز الإسعافي والبيانات السريرية", "🔬 مختبر التنظير البصري والتقرير النهائي"])
