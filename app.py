@@ -2,10 +2,10 @@ import os, datetime, gdown, streamlit as st
 import torch, timm, cv2, numpy as np
 import segmentation_models_pytorch as smp
 import plotly.graph_objects as go
-From torchvision import transforms
-From PIL import Image
-From fpdf import FPDF
-From streamlit_image_comparison import image_comparison
+from torchvision import transforms
+from PIL import Image
+from fpdf import FPDF
+from streamlit_image_comparison import image_comparison
 
 St.set_page_config(page_title="UGIB AI Pro", page_icon="🩺", layout="wide")
 St.markdown("<style>@import url('https://googleapis.com');html,body,[class*='css']{font-family:'Cairo',sans-serif;direction:rtl;text-align:right;}.stApp{background:linear-gradient(135deg,#090d16 0%,#111927 100%);color:#f8fafc;}.glass-card{background:rgba(255,255,255,0.04);border-radius:16px;padding:20px;border:1px solid rgba(0,245,212,0.25);margin-bottom:16px;}.hero-title{background:linear-gradient(90deg,#00f5d4,#00bbf9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2.1rem;font-weight:700;}</style>", unsafe_allow_html=True)
