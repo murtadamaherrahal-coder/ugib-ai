@@ -1,4 +1,4 @@
-import streamlit as st
+import os, gdown, streamlit as st
 import torch, timm, cv2, numpy as np
 import segmentation_models_pytorch as smp
 from torchvision import transforms
@@ -10,11 +10,13 @@ st.title("نظام الذكاء الاصطناعي الطبي للنزف اله�
 @st.cache_resource
 def load_models():
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if not os.path.exists("unet_drive.pth"):
+        gdown.download(id="12SC-NKlSrCSrhj6G3Gne-apQJpfQy-1i", output="unet_drive.pth", quiet=False)
     m1 = timm.create_model('efficientnet_b0', pretrained=False, num_classes=1).to(dev)
     m1.load_state_dict(torch.load('best_gi_bleed_CLEAN.pth', map_location=dev))
     m1.eval()
     m2 = smp.UnetPlusPlus(encoder_name="resnet34", encoder_weights=None, in_channels=3, classes=1).to(dev)
-    m2.load_state_dict(torch.load('best_gi_unet_model.pth', map_location=dev))
+    m2.load_state_dict(torch.load('unet_drive.pth', map_location=dev))
     m2.eval()
     m3 = timm.create_model('efficientnet_b0', pretrained=False, num_classes=1).to(dev)
     m3.load_state_dict(torch.load('best_gi_cause_model.pth', map_location=dev))
