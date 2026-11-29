@@ -1,7 +1,6 @@
 import os, datetime, gdown, streamlit as st
 import torch, timm, cv2, numpy as np
 import segmentation_models_pytorch as smp
-import plotly.graph_objects as go
 from torchvision import transforms
 from PIL import Image
 from fpdf import FPDF
@@ -21,10 +20,22 @@ def load_models():
     m2.load_state_dict(torch.load('unet_drive.pth', map_location=dev)); m2.eval()
     m3 = timm.create_model('efficientnet_b0', pretrained=False, num_classes=1).to(dev)
     m3.load_state_dict(torch.load('best_gi_cause_model.pth', map_location=dev)); m3.eval()
-    fig = go.Figure(go.Indicator(mode="gauge+number", value=val, title={'text': title}, gauge={'axis': {'range': (0, max_v)}, 'bar': {'color': col}}))
-def make_gauge(val, max_v, title, col):
-    fig = go.Figure(go.Indicator(mode="gauge+number", value=val, title={'text': title, 'font': {'size': 15, 'color': '#e2e8f0'}}, number={'font': {'color': '#00f5d4', 'size': 26}}, gauge={'axis': {'range': [0, max_v]}, 'bar': {'color': col}, 'bgcolor': 'rgba(255,255,255,0.05)'}))
-    fig.update_layout(paper_bgcolor='rgba(0,0,0,0)', font={'color': 'white'}, height=200, margin=dict(l=20,r=20,t=40,b=10))
+    return dev, m1, m2, m3
+
+def create_pdf(pt_id, age, sex, gbs, rockall, si, triage_en, cause_en, img_arr=None):
+    pdf = FPDF(); pdf.add_page(); pdf.set_font("Helvetica", "B", 16)
+    pdf.cell(0, 10, "UGIB Clinical Decision Support Report", ln=True, align="C")
+    pdf.set_font("Helvetica", "", 11)
+    pdf.cell(0, 8, f"Date: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')} | ID: {pt_id} | Age: {age} | Sex: {sex}", ln=True)
+    pdf.cell(0, 8, f"GBS: {gbs}/23 | Rockall: {rockall}/7 | Shock Index: {si:.2f}", ln=True)
+    pdf.multi_cell(0, 7, f"Triage: {triage_en}\nAssessment: {cause_en}")
+    if img_arr is not None:
+        Image.fromarray(img_arr).save("temp_res.jpg"); pdf.ln(4); pdf.image("temp_res.jpg", x=55, w=100)
+    return bytes(pdf.output())
+
+dev, m_bleed, m_seg, m_cause = load_models()
+norm = transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+tf_256 = transforms.Compose([transforms.Resize((256, 256)), transforms.ToTensor(), norm])
 with st.sidebar:
     st.markdown("### AI System Status")
     st.success("Bleeding Detector: Active")
@@ -60,8 +71,7 @@ with tab1:
     syncope = k2.checkbox("Syncope", value=d_vals["syn"])
     liver = k3.checkbox("Liver Cirrhosis / Ascites", value=d_vals["liv"])
     nsaids = k4.checkbox("NSAIDs / Aspirin Use", value=d_vals["nsaid"])
-
-with tab2:
+    with tab2:
     up_file = st.file_uploader("Upload Upper GI Endoscopy Image", type=["jpg", "jpeg", "png"])
     run_btn = st.button("Run Comprehensive Clinical & AI Analysis", type="primary", use_container_width=True)
 
@@ -71,18 +81,22 @@ if run_btn:
     rockall = (1 if 60<=age<80 else 2 if age>=80 else 0) + (2 if sbp<100 else 1 if hr>=100 else 0) + (3 if liver else 2 if comorb else 0)
     c_var = float(np.clip((0.45 if liver else 0) + (0.25 if plt_cnt<150 else 0) + (0.20 if inr>1.3 else 0), 0.05, 0.95))
     g1, g2, g3 = st.columns(3)
-    g1.plotly_chart(make_gauge(gbs, 23, "Glasgow-Blatchford (GBS)", "#ef4444" if gbs>=6 else "#f59e0b" if gbs>=2 else "#10b981"), use_container_width=True)
-    g2.plotly_chart(make_gauge(rockall, 7, "Clinical Rockall Score", "#ef4444" if rockall>=4 else "#3b82f6"), use_container_width=True)
-    g3.plotly_chart(make_gauge(round(si, 2), 2.0, "Shock Index (HR/SBP)", "#ef4444" if si>=0.9 else "#10b981"), use_container_width=True)
+    g1.metric("Glasgow-Blatchford (GBS)", f"{gbs} / 23", delta="High Risk" if gbs>=2 else "Low Risk", delta_color="inverse")
+    g1.progress(min(1.0, gbs / 23.0))
+    g2.metric("Clinical Rockall Score", f"{rockall} / 7", delta="Elevated" if rockall>=3 else "Low", delta_color="inverse")
+    g2.progress(min(1.0, rockall / 7.0))
+    g3.metric("Shock Index (HR/SBP)", f"{si:.2f}", delta="Shock Alert" if si>=0.9 else "Stable", delta_color="inverse")
+    g3.progress(min(1.0, si / 2.0))
     if gbs <= 1 and sbp >= 110 and hr < 100:
-     triage_en = "Low Risk: Outpatient management per ESGE."
+        triage_en = "Low Risk: Outpatient management per ESGE."
+        st.success(triage_en)
     elif sbp < 90 or si >= 1.0:
-        triage_en = "Critical / Hemodynamic Shock: Immediate resuscitation and urgent endoscopy within 12 hours."
+        triage_en = "Critical Shock: Immediate resuscitation & urgent endoscopy <12h."
         st.error(triage_en)
     else:
-        triage_en = "Moderate to High Risk: Inpatient admission and early endoscopy within 24 hours."
+        triage_en = "Moderate-High Risk: Inpatient admission & early endoscopy <24h."
         st.warning(triage_en)
-    st.info(f"Pre-Endoscopy Variceal Probability: {c_var*100:.0f}%." + (" (Initiate Octreotide/Terlipressin & prophylactic antibiotics immediately)." if c_var>=0.5 else ""))
+    st.info(f"Pre-Endoscopy Variceal Probability: {c_var*100:.0f}%." + (" (Start Octreotide & prophylactic antibiotics immediately)." if c_var>=0.5 else ""))
     blended, cause_en = None, "No endoscopy image provided."
     if up_file is not None:
         pil_im = Image.open(up_file).convert("RGB")
@@ -102,10 +116,10 @@ if run_btn:
         blended = cv2.addWeighted(raw_256, 0.65, overlay, 0.35, 0)
         image_comparison(img1=raw_256, img2=blended, label1="Original Endoscopy", label2=f"AI Segmentation ({area:.1f}%)", width=500)
         if p_bleed < 50:
-            cause_en = f"No active bleeding detected (Confidence: {p_bleed:.1f}%)."
+            cause_en = f"No active bleeding detected ({p_bleed:.1f}%)."
             st.success(cause_en)
         else:
-            cause_en = f"Confirmed UGIB ({p_bleed:.1f}%) | Bleeding Area: {area:.1f}% | Etiology: {'Esophageal Varices (EVL)' if final_var>=50 else 'Non-Variceal (Dual Hemostasis + IV PPI)'} ({final_var:.1f}%)."
+            cause_en = f"Confirmed UGIB ({p_bleed:.1f}%) | Area: {area:.1f}% | Etiology: {'Variceal (EVL)' if final_var>=50 else 'Non-Variceal (Dual Hemostasis + PPI)'} ({final_var:.1f}%)."
             st.error(cause_en)
     pdf_bytes = create_pdf(pt_id, age, sex, gbs, rockall, si, triage_en, cause_en, blended)
-    st.download_button("Download Official Medical Report (PDF)", data=pdf_bytes, file_name=f"UGIB_Report_{pt_id}.pdf", mime="application/pdf", use_container_width=True)
+    st.download_button("Download Official Medical Report (PDF)", data=pdf_bytes, file_name=f"UGIB_Report_{pt_id}.pdf", mime="application/pdf", use_container_width=True
