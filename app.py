@@ -73,7 +73,7 @@ with tab1:
     nsaids = k4.checkbox("NSAIDs / Aspirin Use", value=d_vals["nsaid"])
     with tab2:
         up_file = st.file_uploader("Upload Upper GI Endoscopy Image", type=["jpg", "jpeg", "png"])
-    run_btn = st.button("Run Comprehensive Clinical & AI Analysis", type="primary", use_container_width=True)
+        run_btn = st.button("Run Comprehensive Clinical & AI Analysis", type="primary", use_container_width=True)
 
 if run_btn:
     si = hr / max(1, sbp)
