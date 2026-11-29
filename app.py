@@ -72,7 +72,7 @@ with tab1:
     liver = k3.checkbox("Liver Cirrhosis / Ascites", value=d_vals["liv"])
     nsaids = k4.checkbox("NSAIDs / Aspirin Use", value=d_vals["nsaid"])
     with tab2:
-    up_file = st.file_uploader("Upload Upper GI Endoscopy Image", type=["jpg", "jpeg", "png"])
+        up_file = st.file_uploader("Upload Upper GI Endoscopy Image", type=["jpg", "jpeg", "png"])
     run_btn = st.button("Run Comprehensive Clinical & AI Analysis", type="primary", use_container_width=True)
 
 if run_btn:
