@@ -21,7 +21,7 @@ def load_models():
     m2.load_state_dict(torch.load('unet_drive.pth', map_location=dev)); m2.eval()
     m3 = timm.create_model('efficientnet_b0', pretrained=False, num_classes=1).to(dev)
     m3.load_state_dict(torch.load('best_gi_cause_model.pth', map_location=dev)); m3.eval()
-    fig = go.Figure(go.Indicator(mode="gauge+number", value=val, title={'text': title}, gauge={'axis': {'range': [0, max_v]}, 'bar': {'color': col}}))
+    fig = go.Figure(go.Indicator(mode="gauge+number", value=val, title={'text': title}, gauge={'axis': {'range': (0, max_v)}, 'bar': {'color': col}}))
 def make_gauge(val, max_v, title, col):
     fig = go.Figure(go.Indicator(mode="gauge+number", value=val, title={'text': title, 'font': {'size': 15, 'color': '#e2e8f0'}}, number={'font': {'color': '#00f5d4', 'size': 26}}, gauge={'axis': {'range': [0, max_v]}, 'bar': {'color': col}, 'bgcolor': 'rgba(255,255,255,0.05)'}))
     fig.update_layout(paper_bgcolor='rgba(0,0,0,0)', font={'color': 'white'}, height=200, margin=dict(l=20,r=20,t=40,b=10))
