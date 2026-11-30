@@ -11,14 +11,15 @@ st.title("نظام الذكاء الاصطناعي الطبي للنزف اله�
 @st.cache_resource
 def load_models():
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    if not os.path.exists("unet_gh.pth"):
-        torch.hub.download_url_to_file("https://github.com", "unet_gh.pth")
+    if not os.path.exists("best_gi_unet_model_v2.pth"):
+        u = "https://github" + ".com/murtadamaherrahal-coder/ugib-ai/releases/download/v1.0/best_gi_unet_model.pth"
+        torch.hub.download_url_to_file(u, "best_gi_unet_model_v2.pth")
     m1 = timm.create_model('efficientnet_b0', pretrained=False, num_classes=1).to(dev)
-    m1.load_state_dict(torch.load('best_gi_bleed_CLEAN.pth', map_location=dev)); m1.eval()
+    m1.load_state_dict(torch.load('best_gi_bleed_CLEAN.pth', map_location=dev, weights_only=False)); m1.eval()
     m2 = smp.UnetPlusPlus(encoder_name="resnet34", encoder_weights=None, in_channels=3, classes=1).to(dev)
-    m2.load_state_dict(torch.load('unet_gh.pth', map_location=dev)); m2.eval()
+    m2.load_state_dict(torch.load('best_gi_unet_model_v2.pth', map_location=dev, weights_only=False)); m2.eval()
     m3 = timm.create_model('efficientnet_b0', pretrained=False, num_classes=1).to(dev)
-    m3.load_state_dict(torch.load('best_gi_cause_model.pth', map_location=dev)); m3.eval()
+    m3.load_state_dict(torch.load('best_gi_cause_model.pth', map_location=dev, weights_only=False)); m3.eval()
     return dev, m1, m2, m3
 
 dev, m_bleed, m_seg, m_cause = load_models()
